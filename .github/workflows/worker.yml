@@ -1,0 +1,33 @@
+name: muse-worker
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: "job script under jobs/ (e.g. proof.sh)"
+        required: true
+        default: "proof.sh"
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      contents: write  # p4_train.sh publishes the frozen model to release sp-p4-model (2026-12-08: was 403 without this)
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run job
+        env:
+          GH_TOKEN: ${{ secrets.DATA_REPO_TOKEN }}
+        run: |
+          mkdir -p results
+          set -o pipefail
+          bash "jobs/${{ inputs.job }}" 2>&1 | tee results/job.log
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results
+          path: results/
+          retention-days: 7
