@@ -223,40 +223,9 @@ def cell_stats(cell_name, selected, total_n):
 
 
 def print_summary(cells):
-    header = [
-        "cell",
-        "n",
-        "absolute_win_rate",
-        "xs_win_rate",
-        "coverage",
-        "signal_days",
-        "mean_net_return",
-    ]
-    for year in YEARS:
-        header.extend([f"{year}_absolute_win_rate", f"{year}_n"])
-
-    print(",".join(header), flush=True)
-
-    def fmt_rate(value):
-        if value is None:
-            return "NA"
-        return f"{value:.6f}"
-
-    for cell in cells:
-        row = [
-            cell["cell"],
-            str(cell["n"]),
-            fmt_rate(cell["absolute_win_rate"]),
-            fmt_rate(cell["xs_win_rate"]),
-            fmt_rate(cell["coverage"]),
-            str(cell["signal_days"]),
-            fmt_rate(cell["mean_net_return"]),
-        ]
-        for year in YEARS:
-            annual = cell["annual_absolute_win_rates"][str(year)]
-            row.extend([fmt_rate(annual["absolute_win_rate"]), str(annual["n"])])
-        print(",".join(row), flush=True)
-
+    # Public-repo console is world-readable: heartbeat/status only.
+    # Full results go to the JSON output, never to stdout.
+    print(f"SWEEP cells_done={len(cells)}", flush=True)
 
 def write_json_atomic(result, output_path):
     temp_path = output_path.with_name(f".{output_path.name}.tmp")
