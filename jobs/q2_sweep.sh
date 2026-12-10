@@ -49,7 +49,7 @@ cost_convention_1=retA3-0.0015
 cost_convention_2=retA3
 EOF
 
-rm -f dl/aux.tar.gz dl/p3_data.tar.gz || {
+rm -f dl/aux.tar.gz dl/p3_data.tar.gz dl/cpcv_data.tar.gz || {
     echo "Q2 JOB ERROR: failed to clear previous release archives"
     exit 1
 }
@@ -59,13 +59,14 @@ if ! (
     gh release download sp-data-v3 \
         --repo qqq-mz/muse-compute \
         --pattern aux.tar.gz \
-        --pattern p3_data.tar.gz
+        --pattern p3_data.tar.gz \
+        --pattern cpcv_data.tar.gz
 ); then
     echo "Q2 JOB ERROR: gh release download failed"
     exit 1
 fi
 
-if [ ! -f dl/aux.tar.gz ] || [ ! -f dl/p3_data.tar.gz ]; then
+if [ ! -f dl/aux.tar.gz ] || [ ! -f dl/p3_data.tar.gz ] || [ ! -f dl/cpcv_data.tar.gz ]; then
     echo "Q2 JOB ERROR: required release archives are missing"
     exit 1
 fi
@@ -86,6 +87,11 @@ rm -f \
 
 if ! tar -xzf dl/p3_data.tar.gz -C sp/; then
     echo "Q2 JOB ERROR: failed to extract p3_data.tar.gz into sp/"
+    exit 1
+fi
+
+if ! tar -xzf dl/cpcv_data.tar.gz -C sp/; then
+    echo "Q2 JOB ERROR: failed to extract cpcv_data.tar.gz into sp/"
     exit 1
 fi
 
